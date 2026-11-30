@@ -76,7 +76,7 @@
   let slope-merge = right-of(slope-found)
 
   // Вторая строка условий идёт справа налево.
-  let author-found = below(slope-found, by: 6)
+  let author-found = below(slope-found, by: 8)
   let author-matches = left-of(author-found)
   let category-found = left-of(author-matches)
   let family-found = left-of(category-found)
@@ -89,21 +89,19 @@
   let author-merge = left-of(author-found, by: 0.5)
   let author-match-merge = left-of(author-matches, by: 0.5)
   let category-merge = left-of(category-found, by: 0.5)
-  let family-lane = left-of(family-found, by: 0.5)
-  let family-merge = with-y(family-lane, y-of(create-family))
+  let family-merge = left-of(family-found, by: 0.5)
 
-  // Проверка и обновление начертания.
-  let typeface-count = below(family-found, by: 7)
-  let file-size-matches = left-of(typeface-count)
-  let add-typeface = below(typeface-count, by: 2)
-  let update-file-size = below(file-size-matches, by: 2)
-  let final-merge = left-of(file-size-matches, by: 0.6)
-  let lower-merge = below(final-merge, by: 3)
-  let finish = left-of(file-size-matches, by: 1.3)
+  // Завершающие проверки продолжают второй ряд условий.
+  let typeface-found = left-of(family-found)
+  let file-size-matches = left-of(typeface-found)
+  let add-typeface = below(typeface-found, by: 2.5)
+  let update-file-size = below(file-size-matches, by: 2.5)
+  let final-merge = left-of(file-size-matches, by: 0.8)
+  let lower-merge = below(final-merge, by: 2.5)
+  let finish = below(lower-merge, by: 3.5)
 
   // Общая обработка ошибок.
-  let error-merge = shift(file-size-valid, dx: 0.7, dy: 6.5)
-  let rollback = below(file-size-valid, by: 8.5)
+  let rollback = below(file-size-valid, by: 3.2)
 
   let parameters = block(
     stroke: (left: 0.6pt),
@@ -160,7 +158,6 @@
     step(create-slope, [Создать наклон]),
     junction(slope-merge),
 
-    junction(error-merge),
     step(rollback, [Сообщить об ошибке и откатить изменения]),
 
     decision(author-found, [Автор найден\ по почте?]),
@@ -176,7 +173,7 @@
     step(create-family, [Создать гарнитуру и увеличить\ счётчик категории]),
     junction(family-merge),
 
-    decision(typeface-count, [Сколько начертаний\ найдено?]),
+    decision(typeface-found, [Начертание\ найдено?]),
     step(add-typeface, [Добавить начертание и увеличить\ счётчик гарнитуры]),
     decision(file-size-matches, [Размер файла\ совпадает?]),
     step(update-file-size, [Обновить размер файла]),
@@ -202,13 +199,7 @@
       "-|>",
       label: (body: [Да], pos: 0.16, side: top, sep: 4pt),
     ),
-    edge(
-      file-size-valid,
-      below(file-size-valid, by: 5.5),
-      with-y(error-merge, y-of(below(file-size-valid, by: 5.5))),
-      error-merge,
-      label: (body: [Нет], pos: 0.45, side: left, sep: 4pt),
-    ),
+    branch(file-size-valid, rollback, [Нет]),
 
     yes(extension-found, extension-merge),
     branch(extension-found, create-extension, [Нет]),
@@ -257,42 +248,21 @@
     merge-action(create-category, category-merge),
     connect-above(category-merge, family-found, 1.8),
 
-    edge(
-      family-found,
-      family-lane,
-      family-merge,
-      label: (body: [Да], pos: 20%, side: top, sep: 4pt),
-    ),
+    yes(family-found, family-merge),
     branch(family-found, create-family, [Нет]),
     merge-action(create-family, family-merge),
-
-    // Переход к проверке количества начертаний.
-    arrow(
-      family-merge,
-      below(family-merge, by: 1.15),
-      below(right-of(family-merge, by: 1.1), by: 1.15),
-      right-of(typeface-count, by: 0.6),
-      typeface-count,
-    ),
+    connect-above(family-merge, typeface-found, 1.8),
 
     edge(
-      typeface-count,
-      left-of(typeface-count, by: 0.4),
-      above(left-of(typeface-count, by: 0.4), by: 1.5),
+      typeface-found,
+      left-of(typeface-found, by: 0.4),
+      above(left-of(typeface-found, by: 0.4), by: 1.5),
       above(file-size-matches, by: 1.5),
       file-size-matches,
       "-|>",
-      label: (body: [1], pos: 0.15, side: top, sep: 4pt),
+      label: (body: [Да], pos: 0.15, side: top, sep: 4pt),
     ),
-    branch(typeface-count, add-typeface, [0]),
-    edge(
-      typeface-count,
-      above(typeface-count, by: 0.8),
-      above(typeface-count, by: 2.5),
-      with-x(above(right-of(typeface-count, by: 0.8), by: 2.5), x-of(error-merge)),
-      error-merge,
-      label: (body: [Больше 1], pos: 0.45, side: top, sep: 4pt),
-    ),
+    branch(typeface-found, add-typeface, [Нет]),
 
     yes(file-size-matches, final-merge),
     branch(file-size-matches, update-file-size, [Нет]),
@@ -304,10 +274,9 @@
       with-x(below(left-of(add-typeface, by: 0.5), by: 2), x-of(lower-merge)),
       lower-merge,
     ),
-    edge(lower-merge, final-merge),
+    edge(final-merge, lower-merge),
 
-    arrow(error-merge, with-y(rollback, y-of(error-merge)), rollback),
     edge(rollback, with-x(rollback, x-of(final-merge)), final-merge),
-    arrow(final-merge, finish),
+    arrow(lower-merge, finish),
   )
 }
