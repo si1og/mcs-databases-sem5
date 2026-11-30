@@ -1,182 +1,415 @@
 #import "@preview/cetz:0.5.3"
 
-#let db-schema(with-author: false) = cetz.canvas(length: 1cm, {
+// Native CeTZ database diagrams. Coordinates are in PDF points on an A3 canvas;
+// table ports and trigger boundaries are derived from the declared entities so
+// that connections stay aligned when fields or table heights change.
+#let db-schema(with-author: false) = {
+  let drawing = cetz.canvas(length: 1pt, {
   import cetz.draw: *
 
-  let ink = rgb("#222222")
-  let muted = rgb("#555555")
-  let rule = (paint: ink, thickness: 0.55pt)
-  let row = 0.52
+  let page-width = 1190.551
+  let page-height = 841.89
+  let row-height = 17.4758
+  let key-width = 26.916
+  let grid-rule = (paint: black, thickness: 0.326pt)
+  let link-rule = (paint: black, thickness: 0.653pt)
+  let action-rule = (
+    paint: black,
+    thickness: 0.327pt,
+    dash: "dashed",
+  )
 
-  // Table geometry is shared by the headers, field rows, and relationship endpoints.
-  let entity(x, top, width, title, note, fields) = (x: x, top: top, width: width, title: title, note: note, fields: fields)
-  let symbol = entity(5.5, 21, 5.6, "Symbol", "4; 2–5 и 33–45; 568476", (
-    ("PK", "id_Symbol"), ("", "Value"), ("", "Unicode_code"),
-    ("FK", "id_Typeface"), ("FK", "id_Language"),
-  ))
-  let family = entity(14, 21, 6, "Font_family", "2; 15–20; 208", (
-    ("PK", "id_Font_family"), ("", "Name"), ("", "Year_created"),
-    ("", "Description"), ("", "Typeface_count"),
-    ..(if with-author { (("FK", "id_Author"),) } else { () }),
-    ("FK", "id_Category"),
-  ))
-  let author = entity(22, 21, 5.5, "Author", "1; —; 40–50", (
-    ("PK", "id_Author"), ("", "Last_name"), ("", "First_name"),
-    ("", "Middle_name"), ("", "Organization"), ("UQ", "Email"),
-  ))
-  let category = entity(if with-author { 29 } else { 25 }, 21, 5.8, "Category", "1; —; 12", (
-    ("PK", "id_Category"), ("", "Name"), ("", "Description"),
-    ("", "Icon"), ("", "Font_family_count"),
-  ))
-  let writing = entity(0.6, 10.65, 4.3, "Writing_direction", "1; —; 2", (
-    ("PK", "id_Writing_direction"), ("", "Name"),
-  ))
-  let script = entity(0.6, 8.35, 4.3, "Script_type", "1; —; 3", (
-    ("PK", "id_Script_type"), ("", "Name"),
-  ))
-  let language = entity(5.8, 10.9, 5.3, "Language", "2; —; 40", (
-    ("PK", "id_Language"), ("", "Name"), ("", "ISO_code"),
-    ("FK", "id_Writing_direction"), ("FK", "id_Script_type"),
-  ))
-  let stats = entity(14, 13.45, 6.8, "Typeface_format_weight_stats", none, (
-    ("PK", "id_Font_family"), ("PK", "Typeface_name"),
-    ("", "Format_count"), ("", "Weight_count"),
-  ))
-  let typeface = entity(14, 6.25, 6, "Typeface", "3; 18–22; 4148", (
-    ("PK", "id_Typeface"), ("", "Name"), ("FK", "id_Weight"),
-    ("FK", "id_Slope"), ("", "File_size"), ("FK", "id_Font_family"),
-    ("FK", "id_Format"),
-  ))
-  let weight = entity(21.8, 7.65, 3, "Weight", "1; —; 9", (
-    ("PK", "id_Weight"), ("", "Name"),
-  ))
-  let slope = entity(26.1, 14.2, 3.8, "Slope", "1; —; 3", (
-    ("PK", "id_Slope"), ("", "Name"),
-  ))
-  let format = entity(26.1, 9.75, 5.7, "Format", "2; —; 5", (
-    ("PK", "id_Format"), ("", "Name"), ("FK", "id_Extension"),
-    ("", "Year_released"), ("", "Description"), ("", "Web_support"),
-  ))
-  let extension = entity(33.15, 8.71, 3.4, "Extension", "1; —; 5", (
-    ("PK", "id_Extension"), ("", "Name"),
-  ))
+  let entity(left, top, right, title, note, fields, breaks: ()) = (
+    left: left,
+    top: page-height - top,
+    right: right,
+    title: title,
+    note: note,
+    fields: fields,
+    breaks: breaks,
+  )
 
-  let label(at, value, size: 9pt, font: "CM Super 1440", color: ink, anchor: "center", background: false) = {
-    let body = text(size: size, font: font, fill: color, value)
-    content(at, anchor: anchor, if background {
-      box(fill: white, inset: (x: 2pt, y: 1pt), body)
-    } else { body })
-  }
-  let field-y(top, index) = top - (index + 1.5) * row
-  let bottom(t) = t.top - (t.fields.len() + 1) * row
-  let port(t, field, side) = {
-    let index = t.fields.position(pair => pair.at(1) == field)
-    (if side == left { t.x } else { t.x + t.width }, field-y(t.top, index))
-  }
-  let draw-table(t) = {
-    rect((t.x, bottom(t)), (t.x + t.width, t.top), stroke: rule, fill: white)
-    line((t.x, t.top - row), (t.x + t.width, t.top - row), stroke: rule)
-    line((t.x + 0.76, bottom(t)), (t.x + 0.76, t.top - row), stroke: rule)
-    label((t.x + t.width / 2, t.top - row / 2), emph(t.title), size: 10pt)
-    for (i, (key, field)) in t.fields.enumerate() {
-      let y = field-y(t.top, i)
-      label((t.x + 0.38, y), key, size: 8pt)
-      label((t.x + 0.9, y), field, size: 9pt,
-        font: "CM Super Typewriter 1200", anchor: "west")
-    }
-    if t.note != none {
-      label((t.x + t.width / 2, t.top + 0.28), t.note, color: muted, size: 8pt)
-    }
-  }
-  let bend-x(a, b, x) = ((x, a.at(1)), (x, b.at(1)))
-  let relation(one, many, via: (), note: none, note-at: none) = {
-    let points = (one,) + via + (many,)
-    line(..points, stroke: rule)
-    for (end, adjacent, value) in ((one, points.at(1), [1]), (many, points.at(-2), $infinity$)) {
-      let direction = if adjacent.at(0) > end.at(0) { 1 } else { -1 }
-      label((end.at(0) + 0.23 * direction, end.at(1) + 0.23), value, size: 8pt)
-    }
-    if note != none { label(note-at, note, size: 8pt, color: muted, background: true) }
-  }
-  let connect(a, b, x) = relation(a, b, via: bend-x(a, b, x))
-  let action(points, operation, at) = {
-    line(..points, stroke: (paint: muted, thickness: 0.55pt, dash: "dashed"),
-      mark: (end: ">", scale: 0.56))
-    label(at, operation, size: 7.5pt, color: muted)
-  }
-  let trigger-box(x, top, width, names) = {
-    rect((x, top - 0.48 * (names.len() + 1)), (x + width, top),
-      radius: 0.12, stroke: rule, fill: white)
-    for (i, name) in ("triggers:", ..names).enumerate() {
-      label((x + 0.2, top - 0.24 - i * 0.48), name,
-        font: "CM Super Typewriter 1200", anchor: "west", size: 8pt)
-    }
+  let symbol = entity(237.14, 147.89, 408.83, "Symbol",
+    "4; 2–5 и 33–45; 568476", (
+      ("PK", "id_Symbol"), ("", "Value"), ("", "Unicode_code"),
+      ("FK", "id_Typeface"), ("FK", "id_Language"),
+    ))
+  let family = entity(516.98, 147.89, 688.67, "Font_family",
+    "2; 15–20; 208", (
+      ("PK", "id_Font_family"), ("", "Name"), ("", "Year_created"),
+      ("", "Description"), ("", "Typeface_count"),
+      ..(if with-author { (("FK", "id_Author"),) } else { () }),
+      ("FK", "id_Category"),
+    ))
+  let author = entity(735.25, 147.89, 884.55, "Author",
+    "1; –; 40–50", (
+      ("PK", "id_Author"), ("", "Last_name"), ("", "First_name"),
+      ("", "Middle_name"), ("", "Organization"), ("UQ", "Email"),
+    ))
+  let category = entity(
+    if with-author { 931.13 } else { 819.20 },
+    147.89,
+    if with-author { 1102.83 } else { 990.89 },
+    "Category", "1; –; 12", (
+      ("PK", "id_Category"), ("", "Name"), ("", "Description"),
+      ("", "Icon"), ("", "Font_family_count"),
+    ),
+  )
+  let writing = entity(41.25, 394.15, 183.00, "Writing_direction",
+    "1; –; 2", (("PK", "id_Writing_direction"), ("", "Name")))
+  let script = entity(41.25, 483.70, 183.00, "Script_type",
+    "1; –; 3", (("PK", "id_Script_type"), ("", "Name")))
+  let language = entity(237.14, 461.32, 408.83, "Language",
+    "2; –; 40", (
+      ("PK", "id_Language"), ("", "Name"), ("", "ISO_code"),
+      ("FK", "id_Writing_direction"), ("FK", "id_Script_type"),
+    ))
+  let stats = entity(494.59, 394.15, 711.05,
+    "Typeface_format_weight_stats", none, (
+      ("PK", "id_Font_family"), ("PK", "Typeface_name"),
+      ("", "Format_count"), ("", "Weight_count"),
+    ), breaks: (2,))
+  let typeface = entity(516.98, 595.64, 688.67, "Typeface",
+    "3; 18–22; 4148", (
+      ("PK", "id_Typeface"), ("", "Name"), ("FK", "id_Weight"),
+      ("FK", "id_Slope"), ("", "File_size"),
+      ("FK", "id_Font_family"), ("FK", "id_Format"),
+    ))
+  let weight = entity(612.12, 506.09, 727.84, "Weight",
+    "1; –; 9", (("PK", "id_Weight"), ("", "Name")))
+  let slope = entity(802.41, 338.19, 918.14, "Slope",
+    "1; –; 3", (("PK", "id_Slope"), ("", "Name")))
+  let format = entity(819.20, 461.32, 990.89, "Format",
+    "2; –; 5", (
+      ("PK", "id_Format"), ("", "Name"), ("FK", "id_Extension"),
+      ("", "Year_released"), ("", "Description"), ("", "Web_support"),
+    ))
+  let extension = entity(1048.67, 496.02, 1164.39, "Extension",
+    "1; –; 5", (("PK", "id_Extension"), ("", "Name")))
+
+  let bottom(table) = table.top - (table.fields.len() + 1) * row-height
+  let field-y(table, index) = table.top - (index + 1.5) * row-height
+  let port(table, field, side) = {
+    let index = table.fields.position(pair => pair.at(1) == field)
+    (
+      if side == "left" { table.left } else { table.right },
+      field-y(table, index),
+    )
   }
 
-  // Keep the canvas opaque when previewed on a dark background.
-  rect((0, 1.55), (36.85, 22.8), fill: white, stroke: none)
+  let label(
+    at,
+    value,
+    size: 8.34pt,
+    font: "CM Super 1440",
+    style: "normal",
+    anchor: "center",
+    angle: 0deg,
+    background: false,
+  ) = {
+    let body = text(font: font, size: size, style: style, fill: black, value)
+    content(
+      at,
+      anchor: anchor,
+      angle: angle,
+      if background {
+        box(fill: white, inset: (x: 1.1pt, y: 0.5pt), body)
+      } else {
+        body
+      },
+    )
+  }
 
-  let category-pk = port(category, "id_Category", left)
-  let family-category = port(family, "id_Category", right)
+  let draw-table(table) = {
+    let table-bottom = bottom(table)
+    rect((table.left, table-bottom), (table.right, table.top),
+      stroke: grid-rule, fill: white)
+    line((table.left, table.top - row-height),
+      (table.right, table.top - row-height), stroke: grid-rule)
+    line((table.left + key-width, table-bottom),
+      (table.left + key-width, table.top - row-height), stroke: grid-rule)
+    for break-after in table.breaks {
+      let y = table.top - (break-after + 1) * row-height
+      line((table.left, y), (table.right, y), stroke: grid-rule)
+    }
+
+    label(
+      ((table.left + table.right) / 2, table.top - row-height / 2),
+      table.title,
+      size: 8.43pt,
+      style: "italic",
+    )
+    for (index, (key, field)) in table.fields.enumerate() {
+      let y = field-y(table, index)
+      label((table.left + key-width / 2, y), key,
+        size: 8.55pt, style: "italic")
+      // Every attribute uses the same declared text column.
+      label((table.left + 32.35, y), field,
+        size: 8.34pt, font: "CM Super Typewriter 1200", anchor: "west")
+    }
+    if table.note != none {
+      label(((table.left + table.right) / 2, table.top + 10.53),
+        table.note, size: 7.31pt)
+    }
+  }
+
+  let relation(points) = line(..points, stroke: link-rule)
+  let relation-via-x(start, finish, x) = relation((
+    start,
+    (x, start.at(1)),
+    (x, finish.at(1)),
+    finish,
+  ))
+  let cardinality(at, value) = label(at, value, size: 7.31pt, background: true)
+  let left-cardinality(table, y, value) = cardinality(
+    (table.left - 8, y + 4.5), value,
+  )
+  let right-cardinality(table, y, value) = cardinality(
+    (table.right + 8, y + 4.5), value,
+  )
+  let annotation(at, value, background: false) = label(
+    at, value, size: 7.31pt, background: background,
+  )
+  let action-line(points, operation, at, angle) = {
+    line(..points, stroke: action-rule, mark: (end: ">", scale: 0.45))
+    label(at, operation, size: 6.75pt, font: "CM Super Typewriter 1200",
+      angle: angle, background: true)
+  }
+  let action-curve(start, ctrl-0, ctrl-1, end, operation, at, angle) = {
+    bezier(start, end, ctrl-0, ctrl-1, stroke: action-rule,
+      mark: (end: ">", scale: 0.45))
+    label(at, operation, size: 6.75pt, font: "CM Super Typewriter 1200",
+      angle: angle, background: true)
+  }
+  let trigger(left, top, right, bottom-y, names) = (
+    left: left,
+    top: top,
+    right: right,
+    bottom: bottom-y,
+    names: names,
+  )
+  let trigger-side-port(item, side, y) = (
+    if side == "left" { item.left } else { item.right },
+    y,
+  )
+  let trigger-top-port(item) = (
+    (item.left + item.right) / 2,
+    item.top,
+  )
+  let trigger-bottom-port(item) = (
+    (item.left + item.right) / 2,
+    item.bottom,
+  )
+  let draw-trigger(item) = {
+    rect((item.left, item.bottom), (item.right, item.top), radius: 4.9pt,
+      stroke: (paint: black, thickness: 0.327pt), fill: white)
+    for (index, value) in ("triggers:", ..item.names).enumerate() {
+      label((item.left + 5.78, item.top - 8.3 - index * 7.76), value,
+        size: 6.75pt, font: "CM Super Typewriter 1200", anchor: "west")
+    }
+  }
+
+  // Keep previews opaque and preserve the intended A3 drawing area.
+  rect((0, 0), (page-width, page-height), fill: white, stroke: none)
+
+  // Foreign-key relationships are attached to semantic field ports. Routing
+  // corridors are expressed relative to table borders wherever possible.
   if with-author {
-    connect(port(author, "id_Author", left), port(family, "id_Author", right), 21.1)
-    label((21.52, 17.52), "3–7", size: 8pt, color: muted)
-    relation(category-pk, family-category,
-      via: ((28.25, category-pk.at(1)), (28.25, 16.55),
-            (20.85, 16.55), (20.85, family-category.at(1))),
-      note: "15–20", note-at: (22.2, 16.28))
+    let author-pk = port(author, "id_Author", "left")
+    let family-author = port(family, "id_Author", "right")
+    let author-lane = author.left - 14
+    relation-via-x(author-pk, family-author, author-lane)
+    left-cardinality(author, author-pk.at(1), [1])
+    let author-range-y = (author-pk.at(1) + family-author.at(1)) / 2
+    cardinality((author-lane, author-range-y + 6.5), $infinity$)
+    annotation((author-lane, author-range-y - 6.5), "3–7", background: true)
+
+    let family-category = port(family, "id_Category", "right")
+    let category-pk = port(category, "id_Category", "left")
+
+    let family-lane = family.right + 12
+    let category-lane = category.left - 11.34
+    let category-corridor-y = bottom(family)
+    relation((family-category, (family-lane, family-category.at(1)),
+      (family-lane, category-corridor-y),
+      (category-lane, category-corridor-y),
+      (category-lane, category-pk.at(1)), category-pk))
+    cardinality((family-lane + 10, family-category.at(1) - 2), $infinity$)
+    annotation((family-lane + 10, family-category.at(1) - 15), "15–20")
+    left-cardinality(category, category-pk.at(1), [1])
   } else {
-    relation(category-pk, family-category,
-      via: bend-x(category-pk, family-category, 23.7),
-      note: "15–20", note-at: (22.75, 17.25))
+    let family-category = port(family, "id_Category", "right")
+    let category-pk = port(category, "id_Category", "left")
+    let category-lane = category.left - 23.05
+    relation-via-x(family-category, category-pk, category-lane)
+    cardinality((707.98, family-category.at(1) - 2.1), $infinity$)
+    annotation((707.98, family-category.at(1) - 12.2), "15–20")
+    left-cardinality(category, category-pk.at(1), [1])
   }
 
-  let family-pk = port(family, "id_Font_family", left)
-  let typeface-family = port(typeface, "id_Font_family", left)
-  relation(family-pk, typeface-family,
-    via: ((12.7, family-pk.at(1)), (12.7, 22.15), (0.35, 22.15),
-          (0.35, typeface-family.at(1))),
-    note: "18–22", note-at: (13.05, typeface-family.at(1) - 0.26))
+  let family-pk = port(family, "id_Font_family", "left")
+  let typeface-family = port(typeface, "id_Font_family", "left")
+  let family-typeface-lane = family.left - 30
+  let family-typeface-outer-x = 20
+  let family-typeface-top = family-pk.at(1) + 60
+  relation((
+    family-pk,
+    (family-typeface-lane, family-pk.at(1)),
+    (family-typeface-lane, family-typeface-top),
+    (family-typeface-outer-x, family-typeface-top),
+    (family-typeface-outer-x, typeface-family.at(1)),
+    (family-typeface-lane, typeface-family.at(1)),
+    typeface-family,
+  ))
+  left-cardinality(family, family-pk.at(1), [1])
+  cardinality((494.66, typeface-family.at(1) - 2.3), $infinity$)
+  annotation((494.66, typeface-family.at(1) - 12.5), "18–22")
 
-  let typeface-pk = port(typeface, "id_Typeface", left)
-  let symbol-typeface = port(symbol, "id_Typeface", right)
-  relation(typeface-pk, symbol-typeface,
-    via: bend-x(typeface-pk, symbol-typeface, 11.85),
-    note: "2–5 языков на начертание", note-at: (11.85, 14.2))
+  let symbol-typeface = port(symbol, "id_Typeface", "right")
+  let typeface-pk = port(typeface, "id_Typeface", "left")
+  let symbol-typeface-lane = symbol.right + 19.05
+  relation-via-x(symbol-typeface, typeface-pk, symbol-typeface-lane)
+  cardinality((428.04, symbol-typeface.at(1) - 34.5), $infinity$)
+  annotation((427.88, symbol-typeface.at(1) - 46.5),
+    "2–5 languages per typeface", background: true)
+  left-cardinality(typeface, typeface-pk.at(1), [1])
 
-  let language-pk = port(language, "id_Language", left)
-  let symbol-language = port(symbol, "id_Language", left)
-  relation(language-pk, symbol-language,
-    via: bend-x(language-pk, symbol-language, 5.15),
-    note: "33–45 символов на пару", note-at: (5.15, 15.05))
+  let symbol-language = port(symbol, "id_Language", "left")
+  let language-pk = port(language, "id_Language", "left")
+  let symbol-language-lane = symbol.left - 20.82
+  relation-via-x(symbol-language, language-pk, symbol-language-lane)
+  cardinality((216.40, symbol-language.at(1) - 19.5), $infinity$)
+  annotation((216.40, symbol-language.at(1) - 29.4),
+    "33–45 symbols per pair", background: true)
+  left-cardinality(language, language-pk.at(1), [1])
 
-  connect(port(writing, "id_Writing_direction", right),
-    port(language, "id_Writing_direction", left), 5.1)
-  connect(port(script, "id_Script_type", right),
-    port(language, "id_Script_type", left), 5.3)
-  connect(port(weight, "id_Weight", left), port(typeface, "id_Weight", right), 21)
-  connect(port(slope, "id_Slope", left), port(typeface, "id_Slope", right), 24.95)
-  connect(port(format, "id_Format", left), port(typeface, "id_Format", right), 25.48)
-  relation(port(extension, "id_Extension", left), port(format, "id_Extension", right))
+  let typeface-format = port(typeface, "id_Format", "right")
+  let format-pk = port(format, "id_Format", "left")
+  relation-via-x(typeface-format, format-pk, format.left - 35.36)
+  right-cardinality(typeface, typeface-format.at(1), $infinity$)
+  left-cardinality(format, format-pk.at(1), [1])
 
-  // Solid lines associate a set of triggers with its table. Dashed arrows
-  // indicate the operations performed by the triggers.
-  line((17, bottom(family)), (17, 16.25), stroke: rule)
-  line((19.3, typeface.top), (19.3, 7.05), stroke: rule)
-  action(((15.35, 14.81), (15.35, stats.top)), "UPDATE", (14.6, 14.05))
-  action(((18.3, 14.81), (18.3, stats.top)), "DELETE", (19.05, 14.05))
-  action(((15.05, 8.97), (15.05, bottom(stats))), "INSERT", (14.35, 10.05))
-  action(((17.1, 8.97), (17.1, bottom(stats))), "UPDATE", (17.85, 9.75))
-  action(((19.25, 8.97), (19.25, bottom(stats))), "DELETE", (20.0, 10.05))
-  action(((14.4, 15.42), (13.2, 15.42), (13.2, 6.55), (14.65, 6.55), (14.65, 6.25)),
-    "UPDATE", (12.65, 12.35))
-  action(((14.4, 15.06), (13.65, 15.06), (13.65, 6.83), (15.55, 6.83), (15.55, 6.25)),
-    "DELETE", (14.23, 9.15))
+  let typeface-weight = port(typeface, "id_Weight", "right")
+  let weight-pk = port(weight, "id_Weight", "right")
+  relation-via-x(typeface-weight, weight-pk, weight.right + 17.94)
+  right-cardinality(typeface, typeface-weight.at(1), $infinity$)
+  right-cardinality(weight, weight-pk.at(1), [1])
 
-  let tables = (symbol, family, category, writing, script, language,
-    stats, typeface, weight, slope, format, extension)
-  for t in tables { draw-table(t) }
-  if with-author { draw-table(author) }
-  trigger-box(14.4, 16.25, 5.3, ("font_family_updated", "font_family_deleted"))
-  trigger-box(14.4, 8.97, 5.3, ("typeface_inserted", "typeface_updated", "typeface_deleted"))
-})
+  let typeface-slope = port(typeface, "id_Slope", "right")
+  let slope-pk = port(slope, "id_Slope", "left")
+  relation-via-x(typeface-slope, slope-pk, slope.left - 37.61)
+  right-cardinality(typeface, typeface-slope.at(1), $infinity$)
+  left-cardinality(slope, slope-pk.at(1), [1])
+
+  let format-extension = port(format, "id_Extension", "right")
+  let extension-pk = port(extension, "id_Extension", "left")
+  relation((format-extension, extension-pk))
+  right-cardinality(format, format-extension.at(1), $infinity$)
+  left-cardinality(extension, extension-pk.at(1), [1])
+
+  let language-writing = port(language, "id_Writing_direction", "left")
+  let writing-pk = port(writing, "id_Writing_direction", "right")
+  relation-via-x(language-writing, writing-pk, writing.right + 23.80)
+  left-cardinality(language, language-writing.at(1), $infinity$)
+  right-cardinality(writing, writing-pk.at(1), [1])
+
+  let language-script = port(language, "id_Script_type", "left")
+  let script-pk = port(script, "id_Script_type", "right")
+  relation-via-x(language-script, script-pk, script.right + 14.29)
+  left-cardinality(language, language-script.at(1), $infinity$)
+  right-cardinality(script, script-pk.at(1), [1])
+
+  // Trigger groups are first-class layout objects. Every association starts on
+  // the actual group border instead of relying on nearly matching coordinates.
+  let family-trigger = if with-author {
+    trigger(483.40, 531.84, 560.52, 499.69,
+      ("font_family_updated", "font_family_deleted"))
+  } else {
+    trigger(483.40, 548.99, 560.52, 516.84,
+      ("font_family_updated", "font_family_deleted"))
+  }
+  let typeface-trigger = trigger(483.40, 313.57, 553.58, 273.66,
+    ("typeface_inserted", "typeface_updated", "typeface_deleted"))
+
+  draw-trigger(family-trigger)
+  line(trigger-top-port(family-trigger), (family.left, bottom(family)),
+    stroke: grid-rule)
+  if with-author {
+    action-line((
+      trigger-side-port(family-trigger, "right", family-trigger.top - 18.96),
+      (623.13, stats.top),
+    ), "UPDATE", (591.5, 481.5), -44.9deg)
+    action-line((
+      trigger-side-port(family-trigger, "right", family-trigger.top - 26.72),
+      (579.45, stats.top),
+    ), "DELETE", (570.5, 477.5), -70.3deg)
+    action-curve(
+      trigger-side-port(family-trigger, "left", family-trigger.top - 18.96),
+      (410.96, 425.96), (429.90, 297.12),
+      (typeface.left, typeface.top - row-height * 1.15),
+      "UPDATE", (444.5, 348.0), -76deg)
+    action-curve(
+      trigger-side-port(family-trigger, "left", family-trigger.top - 26.72),
+      (415.75, 423.91), (435.60, 303.53),
+      (typeface.left, typeface.top - row-height * 0.5),
+      "DELETE", (445.0, 380.0), -74deg)
+  } else {
+    action-line((
+      trigger-side-port(family-trigger, "right", family-trigger.top - 18.96),
+      (623.38, stats.top),
+    ), "UPDATE", (591.7, 489.8), -51.5deg)
+    action-line((
+      trigger-side-port(family-trigger, "right", family-trigger.top - 26.72),
+      (579.66, stats.top),
+    ), "DELETE", (570.8, 485.8), -74.6deg)
+      action-curve(
+        trigger-side-port(family-trigger, "left", family-trigger.top - 18.96),
+        (406.63, 437.95), (424.73, 301.45),
+        (typeface.left, typeface.top - row-height * 1.15),
+        "UPDATE", (442.7, 356.0), -77deg)
+      action-curve(
+        trigger-side-port(family-trigger, "left", family-trigger.top - 26.72),
+        (411.42, 435.89), (430.44, 307.86),
+        (typeface.left, typeface.top - row-height * 0.5),
+        "DELETE", (444.0, 389.0), -75deg)
+    }
+
+  draw-trigger(typeface-trigger)
+  line(trigger-bottom-port(typeface-trigger), (typeface.left, typeface.top),
+    stroke: grid-rule)
+  action-line((
+    trigger-side-port(typeface-trigger, "right", typeface-trigger.top - 13.19),
+    (590.15, bottom(stats)),
+  ), "INSERT", (572.5, 329.6), 59.8deg)
+  action-line((
+    trigger-side-port(typeface-trigger, "right", typeface-trigger.top - 20.95),
+    (612.09, bottom(stats)),
+  ), "UPDATE", (585.7, 327.2), 48.8deg)
+  action-line((
+    trigger-side-port(typeface-trigger, "right", typeface-trigger.top - 28.70),
+    (634.25, bottom(stats)),
+  ), "DELETE", (596.0, 323.5), 42.9deg)
+
+  // Tables form the foreground layer so relationship lines stop cleanly at
+  // their borders even where routes pass behind another entity.
+  for table in (symbol, family, category, writing, script, language,
+    stats, typeface, weight, slope, format, extension) {
+    draw-table(table)
+  }
+    if with-author { draw-table(author) }
+  })
+
+  // Scale the full A3 drawing to the report page while retaining safe margins
+  // around the outermost relationships.
+  box(
+    width: 100%,
+    height: 248.71mm,
+    align(
+      top + center,
+      move(
+        dy: -3.43mm,
+        scale(x: 83%, y: 83%, reflow: true, drawing),
+      ),
+    ),
+  )
+}
