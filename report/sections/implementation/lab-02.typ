@@ -1,4 +1,5 @@
 #import "@local/poly-report:0.1.0": *
+#import "../../typ/graphics/db-schema.typ": db-schema
 
 == Лабораторная работа № 2
 === Задача
@@ -129,7 +130,7 @@
 
 #a3-page[
   #figure(
-    image("../../../report/tex/graphics/db-schema-triggers.pdf", width: 100%, height: 235mm, fit: "contain"),
+    db-schema(),
     caption: [Схема базы данных с таблицей статистики и триггерами],
     kind: image,
   ) <fig:db-schema-triggers>
