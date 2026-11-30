@@ -14,6 +14,18 @@
     height: 1mm,
     fill: black,
   )
+
+  // Все позиции задаются относительно соседних узлов.
+  let x-of(point) = point.at(0)
+  let y-of(point) = point.at(1)
+  let shift(point, dx: 0, dy: 0) = (x-of(point) + dx, y-of(point) + dy)
+  let right-of(point, by: 1) = shift(point, dx: by)
+  let left-of(point, by: 1) = shift(point, dx: -by)
+  let above(point, by: 1) = shift(point, dy: -by)
+  let below(point, by: 1) = shift(point, dy: by)
+  let with-x(point, x) = (x, y-of(point))
+  let with-y(point, y) = (x-of(point), y)
+
   let arrow(..vertices) = edge(..vertices, "-|>")
   let branch(from, to, label, pos: 50%, side: auto) = edge(
     from,
@@ -26,6 +38,72 @@
     to,
     label: (body: [Да], pos: 30%, side: top, sep: 4pt),
   )
+
+  // Возврат из блока действия к общей точке слияния.
+  let merge-action(action, merge) = edge(
+    action,
+    with-x(action, x-of(merge)),
+    merge,
+  )
+
+  // Следующее последовательное условие получает единственный вход сверху.
+  let connect-above(from, to, lift) = arrow(
+    from,
+    above(from, by: lift),
+    with-y(to, y-of(above(from, by: lift))),
+    to,
+  )
+
+  // Первая строка условий.
+  let start = (0, 0)
+  let file-size-valid = below(start, by: 15)
+  let extension-found = right-of(file-size-valid)
+  let format-found = right-of(extension-found)
+  let format-matches = right-of(format-found)
+  let weight-found = right-of(format-matches)
+  let slope-found = right-of(weight-found)
+
+  let create-extension = below(extension-found, by: 2.2)
+  let create-format = below(format-found, by: 2.2)
+  let update-format = below(format-matches, by: 2.2)
+  let create-weight = below(weight-found, by: 2.2)
+  let create-slope = below(slope-found, by: 2.2)
+
+  let extension-merge = right-of(extension-found, by: 0.5)
+  let format-merge = right-of(format-found, by: 0.5)
+  let format-match-merge = right-of(format-matches, by: 0.5)
+  let weight-merge = right-of(weight-found, by: 0.5)
+  let slope-merge = right-of(slope-found)
+
+  // Вторая строка условий идёт справа налево.
+  let author-found = below(slope-found, by: 6)
+  let author-matches = left-of(author-found)
+  let category-found = left-of(author-matches)
+  let family-found = left-of(category-found)
+
+  let create-author = below(author-found, by: 2.5)
+  let update-author = below(author-matches, by: 2.5)
+  let create-category = below(category-found, by: 2.5)
+  let create-family = below(family-found, by: 2.5)
+
+  let author-merge = left-of(author-found, by: 0.5)
+  let author-match-merge = left-of(author-matches, by: 0.5)
+  let category-merge = left-of(category-found, by: 0.5)
+  let family-lane = left-of(family-found, by: 0.5)
+  let family-merge = with-y(family-lane, y-of(create-family))
+
+  // Проверка и обновление начертания.
+  let typeface-count = below(family-found, by: 7)
+  let file-size-matches = left-of(typeface-count)
+  let add-typeface = below(typeface-count, by: 2)
+  let update-file-size = below(file-size-matches, by: 2)
+  let final-merge = left-of(file-size-matches, by: 0.6)
+  let lower-merge = below(final-merge, by: 3)
+  let finish = left-of(file-size-matches, by: 1.3)
+
+  // Общая обработка ошибок.
+  let error-merge = shift(file-size-valid, dx: 0.7, dy: 6.5)
+  let rollback = below(file-size-valid, by: 8.5)
 
   let parameters = block(
     stroke: (left: 0.6pt),
@@ -63,156 +141,173 @@
     node-stroke: 0.6pt,
     edge-stroke: 0.6pt,
 
-    // Начало находится слева, входные параметры вынесены справа от него.
-    terminal((0, 0), [Начало]),
+    terminal(start, [Начало]),
+    decision(file-size-valid, [Размер файла задан\ и положителен?]),
 
-    // Первая строка: справочники и обязательные атрибуты формата.
-    decision((0, 15.5), [Размер файла задан\ и положителен?]),
-    decision((1, 15.5), [Расширение\ найдено?]),
-    step((1, 18.2), [Создать расширение]),
-    junction((1.5, 15.5)),
-    decision((2, 15.5), [Формат\ найден?]),
-    step((2, 18.2), [Создать формат]),
-    junction((2.5, 15.5)),
-    decision((3, 15.5), [Обязательные поля\ формата совпадают?]),
-    step((3, 18.2), [Обновить расширение и\ веб-поддержку формата]),
-    junction((3.5, 15.5)),
-    decision((4, 15.5), [Насыщенность\ найдена?]),
-    step((4, 18.2), [Создать насыщенность]),
-    junction((4.5, 15.5)),
-    decision((5, 15.5), [Наклон\ найден?]),
-    step((5, 18.2), [Создать наклон]),
-    junction((5.5, 15.5)),
+    decision(extension-found, [Расширение\ найдено?]),
+    step(create-extension, [Создать расширение]),
+    junction(extension-merge),
+    decision(format-found, [Формат\ найден?]),
+    step(create-format, [Создать формат]),
+    junction(format-merge),
+    decision(format-matches, [Обязательные поля\ формата совпадают?]),
+    step(update-format, [Обновить расширение и\ веб-поддержку формата]),
+    junction(format-match-merge),
+    decision(weight-found, [Насыщенность\ найдена?]),
+    step(create-weight, [Создать насыщенность]),
+    junction(weight-merge),
+    decision(slope-found, [Наклон\ найден?]),
+    step(create-slope, [Создать наклон]),
+    junction(slope-merge),
 
-    // Ошибочные ветви сходятся до единственного блока обработки ошибки.
-    junction((0.7, 21.5)),
-    step((0, 23.5), [Сообщить об ошибке и откатить изменения]),
+    junction(error-merge),
+    step(rollback, [Сообщить об ошибке и откатить изменения]),
 
-    // Вторая строка идёт справа налево до найденной гарнитуры.
-    decision((5, 26.5), [Автор найден\ по почте?]),
-    step((5, 29.5), [Создать автора]),
-    junction((4.5, 26.5)),
-    decision((4, 26.5), [Обязательные поля\ автора совпадают?]),
-    step((4, 29.5), [Обновить фамилию, имя\ и организацию автора]),
-    junction((3.5, 26.5)),
-    decision((3, 26.5), [Категория найдена\ по названию?]),
-    step((3, 29.5), [Создать категорию]),
-    junction((2.5, 26.5)),
-    decision((2, 26.5), [Гарнитура\ найдена?]),
-    step((2, 29.5), [Создать гарнитуру и увеличить\ счётчик категории]),
-    junction((1.5, 26.5)),
+    decision(author-found, [Автор найден\ по почте?]),
+    step(create-author, [Создать автора]),
+    junction(author-merge),
+    decision(author-matches, [Обязательные поля\ автора совпадают?]),
+    step(update-author, [Обновить фамилию, имя\ и организацию автора]),
+    junction(author-match-merge),
+    decision(category-found, [Категория найдена\ по названию?]),
+    step(create-category, [Создать категорию]),
+    junction(category-merge),
+    decision(family-found, [Гарнитура\ найдена?]),
+    step(create-family, [Создать гарнитуру и увеличить\ счётчик категории]),
+    junction(family-merge),
 
-    // Третья строка содержит проверку и обновление начертания.
-    decision((2, 34.5), [Сколько начертаний\ найдено?]),
-    step((2, 37.5), [Добавить начертание и увеличить\ счётчик гарнитуры]),
-    decision((1, 34.5), [Размер файла\ совпадает?]),
-    step((1, 37.5), [Обновить размер файла]),
-    junction((0.4, 34.5)),
-    junction((0.4, 37.5)),
-    terminal((-0.3, 34.5), [Конец]),
+    decision(typeface-count, [Сколько начертаний\ найдено?]),
+    step(add-typeface, [Добавить начертание и увеличить\ счётчик гарнитуры]),
+    decision(file-size-matches, [Размер файла\ совпадает?]),
+    step(update-file-size, [Обновить размер файла]),
+    junction(final-merge),
+    junction(lower-merge),
+    terminal(finish, [Конец]),
 
-    // Пунктирная выноска слева не является блоком алгоритма.
+    // Параметры — выноска, а не узел алгоритма.
     edge(
-      (0, 6.5), (1, 6.5),
+      below(start, by: 6.5),
+      right-of(below(start, by: 6.5)),
       stroke: (paint: black, thickness: 0.6pt, dash: "dotted"),
       label: (body: parameters, pos: 100%, side: end, sep: 0pt),
     ),
 
-    // Основной поток начинается ниже перечня параметров.
-    arrow((0, 0), (0, 15.5)),
+    arrow(start, file-size-valid),
     edge(
-      (0, 15.5), (0.5, 15.5), (0.5, 13.7),
-      (1, 13.7), (1, 15.5),
+      file-size-valid,
+      right-of(file-size-valid, by: 0.5),
+      above(right-of(file-size-valid, by: 0.5), by: 1.3),
+      above(extension-found, by: 1.3),
+      extension-found,
       "-|>",
       label: (body: [Да], pos: 0.16, side: top, sep: 4pt),
     ),
     edge(
-      (0, 15.5), (0, 20.5), (0.7, 20.5), (0.7, 21.5),
+      file-size-valid,
+      below(file-size-valid, by: 5.5),
+      with-y(error-merge, y-of(below(file-size-valid, by: 5.5))),
+      error-merge,
       label: (body: [Нет], pos: 0.45, side: left, sep: 4pt),
     ),
 
-    // Расширение всегда известно до поиска или создания формата.
-    yes((1, 15.5), (1.5, 15.5)),
-    branch((1, 15.5), (1, 18.2), [Нет]),
-    edge((1, 18.2), (1.5, 18.2), (1.5, 15.5)),
-    arrow((1.5, 15.5), (1.5, 13.7), (2, 13.7), (2, 15.5)),
+    yes(extension-found, extension-merge),
+    branch(extension-found, create-extension, [Нет]),
+    merge-action(create-extension, extension-merge),
+    connect-above(extension-merge, format-found, 1.3),
 
-    // После создания формат также проходит проверку обязательных атрибутов.
-    yes((2, 15.5), (2.5, 15.5)),
-    branch((2, 15.5), (2, 18.2), [Нет]),
-    edge((2, 18.2), (2.5, 18.2), (2.5, 15.5)),
-    arrow((2.5, 15.5), (2.5, 13.7), (3, 13.7), (3, 15.5)),
+    yes(format-found, format-merge),
+    branch(format-found, create-format, [Нет]),
+    merge-action(create-format, format-merge),
+    connect-above(format-merge, format-matches, 1.3),
 
-    yes((3, 15.5), (3.5, 15.5)),
-    branch((3, 15.5), (3, 18.2), [Нет]),
-    edge((3, 18.2), (3.5, 18.2), (3.5, 15.5)),
-    arrow((3.5, 15.5), (3.5, 13.7), (4, 13.7), (4, 15.5)),
+    yes(format-matches, format-match-merge),
+    branch(format-matches, update-format, [Нет]),
+    merge-action(update-format, format-match-merge),
+    connect-above(format-match-merge, weight-found, 1.3),
 
-    // Справочники с единственным обязательным полем ищутся по этому полю.
-    yes((4, 15.5), (4.5, 15.5)),
-    branch((4, 15.5), (4, 18.2), [Нет]),
-    edge((4, 18.2), (4.5, 18.2), (4.5, 15.5)),
-    arrow((4.5, 15.5), (4.5, 13.7), (5, 13.7), (5, 15.5)),
+    yes(weight-found, weight-merge),
+    branch(weight-found, create-weight, [Нет]),
+    merge-action(create-weight, weight-merge),
+    connect-above(weight-merge, slope-found, 1.3),
 
-    yes((5, 15.5), (5.5, 15.5)),
-    branch((5, 15.5), (5, 18.2), [Нет]),
-    edge((5, 18.2), (5.5, 18.2), (5.5, 15.5)),
+    yes(slope-found, slope-merge),
+    branch(slope-found, create-slope, [Нет]),
+    merge-action(create-slope, slope-merge),
 
-    // Переход на вторую строку выполняется по внешнему правому краю.
+    // Внешний переход на обратную строку.
     arrow(
-      (5.5, 15.5), (5.5, 13.7), (6, 13.7),
-      (6, 24.7), (5, 24.7), (5, 26.5),
+      slope-merge,
+      with-y(slope-merge, y-of(above(author-found, by: 1.8))),
+      above(author-found, by: 1.8),
+      author-found,
     ),
 
-    // Найденный и созданный автор проходят одну проверку обязательных полей.
-    yes((5, 26.5), (4.5, 26.5)),
-    branch((5, 26.5), (5, 29.5), [Нет]),
-    edge((5, 29.5), (4.5, 29.5), (4.5, 26.5)),
-    arrow((4.5, 26.5), (4.5, 24.7), (4, 24.7), (4, 26.5)),
+    yes(author-found, author-merge),
+    branch(author-found, create-author, [Нет]),
+    merge-action(create-author, author-merge),
+    connect-above(author-merge, author-matches, 1.8),
 
-    yes((4, 26.5), (3.5, 26.5)),
-    branch((4, 26.5), (4, 29.5), [Нет]),
-    edge((4, 29.5), (3.5, 29.5), (3.5, 26.5)),
-    arrow((3.5, 26.5), (3.5, 24.7), (3, 24.7), (3, 26.5)),
+    yes(author-matches, author-match-merge),
+    branch(author-matches, update-author, [Нет]),
+    merge-action(update-author, author-match-merge),
+    connect-above(author-match-merge, category-found, 1.8),
 
-    // У категории и гарнитуры обязательные входы входят в условия поиска.
-    yes((3, 26.5), (2.5, 26.5)),
-    branch((3, 26.5), (3, 29.5), [Нет]),
-    edge((3, 29.5), (2.5, 29.5), (2.5, 26.5)),
-    arrow((2.5, 26.5), (2.5, 24.7), (2, 24.7), (2, 26.5)),
+    yes(category-found, category-merge),
+    branch(category-found, create-category, [Нет]),
+    merge-action(create-category, category-merge),
+    connect-above(category-merge, family-found, 1.8),
 
-    yes((2, 26.5), (1.5, 26.5)),
-    branch((2, 26.5), (2, 29.5), [Нет]),
-    edge((2, 29.5), (1.5, 29.5), (1.5, 26.5)),
-    arrow(
-      (1.5, 26.5), (1.5, 24.7), (1.2, 24.7),
-      (1.2, 31), (3, 31), (3, 33), (2, 33), (2, 34.5),
-    ),
-
-    // У начертания связи входят в поиск, а размер проверяется отдельно.
     edge(
-      (2, 34.5), (1.6, 34.5), (1.6, 33),
-      (1, 33), (1, 34.5),
+      family-found,
+      family-lane,
+      family-merge,
+      label: (body: [Да], pos: 20%, side: top, sep: 4pt),
+    ),
+    branch(family-found, create-family, [Нет]),
+    merge-action(create-family, family-merge),
+
+    // Переход к проверке количества начертаний.
+    arrow(
+      family-merge,
+      below(family-merge, by: 1.15),
+      below(right-of(family-merge, by: 1.1), by: 1.15),
+      right-of(typeface-count, by: 0.6),
+      typeface-count,
+    ),
+
+    edge(
+      typeface-count,
+      left-of(typeface-count, by: 0.4),
+      above(left-of(typeface-count, by: 0.4), by: 1.5),
+      above(file-size-matches, by: 1.5),
+      file-size-matches,
       "-|>",
       label: (body: [1], pos: 0.15, side: top, sep: 4pt),
     ),
-    branch((2, 34.5), (2, 37.5), [0]),
+    branch(typeface-count, add-typeface, [0]),
     edge(
-      (2, 34.5), (2.8, 34.5), (2.8, 32),
-      (0.7, 32), (0.7, 21.5),
+      typeface-count,
+      above(typeface-count, by: 0.8),
+      above(typeface-count, by: 2.5),
+      with-x(above(right-of(typeface-count, by: 0.8), by: 2.5), x-of(error-merge)),
+      error-merge,
       label: (body: [Больше 1], pos: 0.45, side: top, sep: 4pt),
     ),
 
-    yes((1, 34.5), (0.4, 34.5)),
-    branch((1, 34.5), (1, 37.5), [Нет]),
-    edge((1, 37.5), (0.4, 37.5)),
-    edge((2, 37.5), (1.5, 37.5), (1.5, 39.5),
-      (0.4, 39.5), (0.4, 37.5)),
-    arrow((0.4, 37.5), (0.4, 34.5)),
+    yes(file-size-matches, final-merge),
+    branch(file-size-matches, update-file-size, [Нет]),
+    edge(update-file-size, lower-merge),
+    edge(
+      add-typeface,
+      left-of(add-typeface, by: 0.5),
+      below(left-of(add-typeface, by: 0.5), by: 2),
+      with-x(below(left-of(add-typeface, by: 0.5), by: 2), x-of(lower-merge)),
+      lower-merge,
+    ),
+    edge(lower-merge, final-merge),
 
-    // Обычное и ошибочное завершения сходятся перед единственным входом в конец.
-    arrow((0.7, 21.5), (0, 21.5), (0, 23.5)),
-    edge((0, 23.5), (0.4, 23.5), (0.4, 34.5)),
-    arrow((0.4, 34.5), (-0.3, 34.5)),
+    arrow(error-merge, with-y(rollback, y-of(error-merge)), rollback),
+    edge(rollback, with-x(rollback, x-of(final-merge)), final-merge),
+    arrow(final-merge, finish),
   )
 }
