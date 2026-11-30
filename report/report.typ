@@ -3,9 +3,9 @@
 #show: report
 
 #set page(numbering: none)
-#include "tex/pages/title.typ"
-#include "tex/pages/toc.typ"
-#include "tex/pages/introduction.typ"
-#include "tex/pages/task.typ"
+#include "pages/title.typ"
+#include "pages/toc.typ"
+#include "pages/introduction.typ"
+#include "pages/task.typ"
 #include "sections/implementation/implementation.typ"
-#include "tex/pages/conclusion.typ"
+#include "pages/conclusion.typ"
