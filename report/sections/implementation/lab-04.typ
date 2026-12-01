@@ -1,4 +1,4 @@
-#import "@local/poly-report:0.1.0": *
+#import "@local/poly-report:0.1.1": *
 
 == Лабораторная работа № 4
 === Задача

@@ -1,5 +1,5 @@
 // Титульный лист воспроизводит расположение блоков исходного отчёта.
-#import "@local/poly-report:0.1.0": large, latex-size
+#import "@local/poly-report:0.1.1": large, latex-size
 
 #set text(size: latex-size.normalsize)
 #v(12mm)

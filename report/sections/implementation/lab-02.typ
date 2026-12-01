@@ -1,4 +1,4 @@
-#import "@local/poly-report:0.1.0": *
+#import "@local/poly-report:0.1.1": *
 #import "../../figures/db-schema.typ": db-schema
 
 == Лабораторная работа № 2
