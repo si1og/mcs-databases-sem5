@@ -5,6 +5,13 @@
   set par(justify: false, first-line-indent: 0pt)
 
   let step = node.with(width: 40mm, height: 13mm, inset: 3pt)
+  let key-note(at, key) = node(
+    at,
+    width: 38mm,
+    inset: 0pt,
+    stroke: none,
+    align(left, text(size: 7pt)[*Естественные ключи:* \ #key]),
+  )
   let decision = node.with(shape: "diamond", width: 34mm, inset: 3pt)
   let terminal = node.with(shape: "ellipse", width: 25mm, height: 9mm)
   let junction = node.with(
@@ -59,8 +66,8 @@
   let file-size-valid = below(start, by: 15)
   let extension-found = right-of(file-size-valid)
   let format-found = right-of(extension-found)
-  let format-matches = right-of(format-found)
-  let weight-found = right-of(format-matches)
+  let update-format = right-of(format-found)
+  let weight-found = right-of(update-format)
   let slope-found = right-of(weight-found)
 
   let extension-search = above(extension-found, by: 1.7)
@@ -70,43 +77,40 @@
 
   let create-extension = below(extension-found, by: 2.2)
   let create-format = below(format-found, by: 2.2)
-  let update-format = below(format-matches, by: 2.2)
   let create-weight = below(weight-found, by: 2.2)
   let create-slope = below(slope-found, by: 2.2)
 
   let extension-merge = right-of(extension-found, by: 0.5)
-  let format-merge = right-of(format-found, by: 0.5)
-  let format-match-merge = right-of(format-matches, by: 0.5)
+  let format-merge = right-of(update-format, by: 0.5)
   let weight-merge = right-of(weight-found, by: 0.5)
   let slope-merge = right-of(slope-found)
 
   // Вторая строка условий идёт справа налево.
-  let author-found = below(slope-found, by: 8)
-  let author-matches = left-of(author-found)
-  let category-found = left-of(author-matches)
-  let family-found = left-of(category-found)
+  let author-found = right-of(below(slope-found, by: 8), by: 2)
+  let update-author = left-of(author-found)
+  let category-found = left-of(update-author)
+  let update-category = left-of(category-found)
+  let family-found = left-of(update-category)
+  let update-family = left-of(family-found)
 
   let author-search = above(author-found, by: 1.8)
   let category-search = above(category-found, by: 1.8)
   let family-search = above(family-found, by: 1.8)
 
   let create-author = below(author-found, by: 2.5)
-  let update-author = below(author-matches, by: 2.5)
   let create-category = below(category-found, by: 2.5)
   let create-family = below(family-found, by: 2.5)
 
-  let author-merge = left-of(author-found, by: 0.5)
-  let author-match-merge = left-of(author-matches, by: 0.5)
-  let category-merge = left-of(category-found, by: 0.5)
-  let family-merge = left-of(family-found, by: 0.5)
+  let author-merge = left-of(update-author, by: 0.5)
+  let category-merge = left-of(update-category, by: 0.5)
+  let family-merge = left-of(update-family, by: 0.5)
 
-  // Завершающие проверки продолжают второй ряд условий.
-  let typeface-found = left-of(family-found)
-  let file-size-matches = left-of(typeface-found)
+  // Завершающие действия продолжают второй ряд условий.
+  let typeface-found = left-of(update-family)
+  let update-file-size = left-of(typeface-found)
   let typeface-search = above(typeface-found, by: 1.8)
   let add-typeface = below(typeface-found, by: 2.5)
-  let update-file-size = below(file-size-matches, by: 2.5)
-  let final-merge = left-of(file-size-matches, by: 0.8)
+  let final-merge = left-of(update-file-size, by: 0.8)
   let lower-merge = below(final-merge, by: 2.5)
   let finish = below(lower-merge, by: 3.5)
 
@@ -153,47 +157,61 @@
     decision(file-size-valid, [Размер файла задан\ и положителен?]),
 
     step(extension-search, [Найти расширение]),
+    key-note(shift(extension-search, dx: 0.42, dy: -1.1), [название]),
     decision(extension-found, [Расширение\ найдено?]),
     step(create-extension, [Создать расширение]),
     junction(extension-merge),
     step(format-search, [Найти формат]),
+    key-note(shift(format-search, dx: 0.42, dy: -1.4), [название]),
     decision(format-found, [Формат\ найден?]),
     step(create-format, [Создать формат]),
+    step(update-format, [Обновить переданные\ поля формата]),
     junction(format-merge),
-    decision(format-matches, [Обязательные поля\ формата совпадают?]),
-    step(update-format, [Обновить расширение и\ веб-поддержку формата]),
-    junction(format-match-merge),
     step(weight-search, [Найти насыщенность]),
+    key-note(shift(weight-search, dx: 0.42, dy: -1.4), [название]),
     decision(weight-found, [Насыщенность\ найдена?]),
     step(create-weight, [Создать насыщенность]),
     junction(weight-merge),
     step(slope-search, [Найти наклон]),
+    key-note(shift(slope-search, dx: 0.42, dy: -1.4), [название]),
     decision(slope-found, [Наклон\ найден?]),
     step(create-slope, [Создать наклон]),
     junction(slope-merge),
 
     step(rollback, [Сообщить об ошибке и откатить изменения]),
 
-    step(author-search, [Найти автора\ по электронной почте]),
+    step(author-search, [Найти автора]),
+    key-note(
+      shift(author-search, dx: 0.42, dy: -1.4),
+      [электронная почта],
+    ),
     decision(author-found, [Автор найден\ по почте?]),
     step(create-author, [Создать автора]),
+    step(update-author, [Обновить переданные\ поля автора]),
     junction(author-merge),
-    decision(author-matches, [Обязательные поля\ автора совпадают?]),
-    step(update-author, [Обновить фамилию, имя\ и организацию автора]),
-    junction(author-match-merge),
-    step(category-search, [Найти категорию\ по названию]),
+    step(category-search, [Найти категорию]),
+    key-note(shift(category-search, dx: 0.42, dy: -1.4), [название]),
     decision(category-found, [Категория найдена\ по названию?]),
     step(create-category, [Создать категорию]),
+    step(update-category, [Обновить переданные\ поля категории]),
     junction(category-merge),
     step(family-search, [Найти гарнитуру]),
+    key-note(
+      shift(family-search, dx: 0.42, dy: -1.7),
+      [название + id\_автора + id\_категории],
+    ),
     decision(family-found, [Гарнитура\ найдена?]),
     step(create-family, [Создать гарнитуру и увеличить\ счётчик категории]),
+    step(update-family, [Обновить переданные\ поля гарнитуры]),
     junction(family-merge),
 
     step(typeface-search, [Найти начертание]),
+    key-note(
+      shift(typeface-search, dx: 0.42, dy: -2.05),
+      [название + id\_гарнитуры + id\_формата + id\_насыщенности + id\_наклона],
+    ),
     decision(typeface-found, [Начертание\ найдено?]),
     step(add-typeface, [Добавить начертание и увеличить\ счётчик гарнитуры]),
-    decision(file-size-matches, [Размер файла\ совпадает?]),
     step(update-file-size, [Обновить размер файла]),
     junction(final-merge),
     junction(lower-merge),
@@ -226,15 +244,11 @@
     connect-above(extension-merge, format-search, 2.7),
     arrow(format-search, format-found),
 
-    yes(format-found, format-merge),
+    branch(format-found, update-format, [Да], side: top),
     branch(format-found, create-format, [Нет]),
     merge-action(create-format, format-merge),
-    connect-above(format-merge, format-matches, 2),
-
-    yes(format-matches, format-match-merge),
-    branch(format-matches, update-format, [Нет]),
-    merge-action(update-format, format-match-merge),
-    connect-above(format-match-merge, weight-search, 2.7),
+    edge(update-format, format-merge),
+    connect-above(format-merge, weight-search, 2.7),
     arrow(weight-search, weight-found),
 
     yes(weight-found, weight-merge),
@@ -256,43 +270,31 @@
     ),
     arrow(author-search, author-found),
 
-    yes(author-found, author-merge),
+    branch(author-found, update-author, [Да], side: top),
     branch(author-found, create-author, [Нет]),
     merge-action(create-author, author-merge),
-    connect-above(author-merge, author-matches, 2),
-
-    yes(author-matches, author-match-merge),
-    branch(author-matches, update-author, [Нет]),
-    merge-action(update-author, author-match-merge),
-    connect-above(author-match-merge, category-search, 2.8),
+    edge(update-author, author-merge),
+    connect-above(author-merge, category-search, 2.8),
     arrow(category-search, category-found),
 
-    yes(category-found, category-merge),
+    branch(category-found, update-category, [Да], side: top),
     branch(category-found, create-category, [Нет]),
     merge-action(create-category, category-merge),
+    edge(update-category, category-merge),
     connect-above(category-merge, family-search, 2.8),
     arrow(family-search, family-found),
 
-    yes(family-found, family-merge),
+    branch(family-found, update-family, [Да], side: top),
     branch(family-found, create-family, [Нет]),
     merge-action(create-family, family-merge),
+    edge(update-family, family-merge),
     connect-above(family-merge, typeface-search, 2.8),
     arrow(typeface-search, typeface-found),
 
-    edge(
-      typeface-found,
-      left-of(typeface-found, by: 0.4),
-      above(left-of(typeface-found, by: 0.4), by: 2),
-      above(file-size-matches, by: 2),
-      file-size-matches,
-      "-|>",
-      label: (body: [Да], pos: 0.15, side: top, sep: 4pt),
-    ),
+    branch(typeface-found, update-file-size, [Да], side: top),
     branch(typeface-found, add-typeface, [Нет]),
 
-    yes(file-size-matches, final-merge),
-    branch(file-size-matches, update-file-size, [Нет]),
-    edge(update-file-size, lower-merge),
+    edge(update-file-size, final-merge),
     edge(
       add-typeface,
       left-of(add-typeface, by: 0.5),

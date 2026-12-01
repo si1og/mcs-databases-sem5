@@ -31,21 +31,15 @@ AS $$
 DECLARE
     v_extension_id integer;
     v_format_id integer;
-    v_format_extension_id integer;
-    v_format_web_support boolean;
     v_weight_id integer;
     v_slope_id integer;
     v_author_id integer;
-    v_author_last_name text;
-    v_author_first_name text;
-    v_author_organization text;
     v_category_id integer;
     v_font_family_id integer;
     v_typeface_id integer;
-    v_typeface_file_size integer;
 BEGIN
     IF p_typeface_file_size IS NULL OR p_typeface_file_size <= 0 THEN
-        RAISE EXCEPTION 'Размер файла должен быть положительным'
+        RAISE EXCEPTION 'Размер файла должен быть больше нуля'
             USING ERRCODE = '22023';
     END IF;
 
@@ -62,7 +56,7 @@ BEGIN
         OR p_weight_name IS NULL
         OR p_slope_name IS NULL
     THEN
-        RAISE EXCEPTION 'Обязательные параметры процедуры не могут быть NULL'
+        RAISE EXCEPTION 'Обязательные параметры не могут быть NULL'
             USING ERRCODE = '22004';
     END IF;
 
@@ -104,19 +98,18 @@ BEGIN
         )
         RETURNING id_format INTO v_format_id;
     ELSE
-        SELECT id_extension, web_support
-        INTO v_format_extension_id, v_format_web_support
-        FROM format
-        WHERE id_format = v_format_id;
-
-        IF v_format_extension_id IS DISTINCT FROM v_extension_id
-            OR v_format_web_support IS DISTINCT FROM p_format_web_support
-        THEN
-            UPDATE format
-            SET id_extension = v_extension_id,
-                web_support = p_format_web_support
-            WHERE id_format = v_format_id;
-        END IF;
+        UPDATE format AS f
+        SET id_extension = v_extension_id,
+            year_released = coalesce(
+                p_format_year_released,
+                f.year_released
+            ),
+            description = coalesce(
+                p_format_description,
+                f.description
+            ),
+            web_support = p_format_web_support
+        WHERE f.id_format = v_format_id;
     END IF;
 
     v_weight_id := (
@@ -143,11 +136,11 @@ BEGIN
         RETURNING id_slope INTO v_slope_id;
     END IF;
 
-    SELECT id_author, last_name, first_name, organization
-    INTO v_author_id, v_author_last_name,
-         v_author_first_name, v_author_organization
-    FROM author
-    WHERE email = p_author_email;
+    v_author_id := (
+        SELECT id_author
+        FROM author
+        WHERE email = p_author_email
+    );
 
     IF v_author_id IS NULL THEN
         INSERT INTO author (
@@ -166,16 +159,15 @@ BEGIN
         )
         RETURNING id_author INTO v_author_id;
     ELSE
-        IF v_author_last_name IS DISTINCT FROM p_author_last_name
-            OR v_author_first_name IS DISTINCT FROM p_author_first_name
-            OR v_author_organization IS DISTINCT FROM p_author_organization
-        THEN
-            UPDATE author
-            SET last_name = p_author_last_name,
-                first_name = p_author_first_name,
-                organization = p_author_organization
-            WHERE id_author = v_author_id;
-        END IF;
+        UPDATE author AS a
+        SET last_name = p_author_last_name,
+            first_name = p_author_first_name,
+            middle_name = coalesce(
+                nullif(trim(p_author_middle_name), ''),
+                a.middle_name
+            ),
+            organization = p_author_organization
+        WHERE a.id_author = v_author_id;
     END IF;
 
     v_category_id := (
@@ -186,8 +178,20 @@ BEGIN
 
     IF v_category_id IS NULL THEN
         INSERT INTO category (name, description, icon)
-        VALUES (p_category_name, p_category_description, p_category_icon)
+        VALUES (
+            p_category_name,
+            p_category_description,
+            p_category_icon
+        )
         RETURNING id_category INTO v_category_id;
+    ELSE
+        UPDATE category AS c
+        SET description = coalesce(
+                p_category_description,
+                c.description
+            ),
+            icon = coalesce(p_category_icon, c.icon)
+        WHERE c.id_category = v_category_id;
     END IF;
 
     v_font_family_id := (
@@ -218,16 +222,28 @@ BEGIN
         UPDATE category
         SET font_family_count = font_family_count + 1
         WHERE id_category = v_category_id;
+    ELSE
+        UPDATE font_family AS ff
+        SET year_created = coalesce(
+                p_font_family_year_created,
+                ff.year_created
+            ),
+            description = coalesce(
+                p_font_family_description,
+                ff.description
+            )
+        WHERE ff.id_font_family = v_font_family_id;
     END IF;
 
-    SELECT id_typeface, file_size
-    INTO v_typeface_id, v_typeface_file_size
-    FROM typeface
-    WHERE name = p_typeface_name
-      AND id_font_family = v_font_family_id
-      AND id_format = v_format_id
-      AND id_weight = v_weight_id
-      AND id_slope = v_slope_id;
+    v_typeface_id := (
+        SELECT id_typeface
+        FROM typeface
+        WHERE name = p_typeface_name
+          AND id_font_family = v_font_family_id
+          AND id_format = v_format_id
+          AND id_weight = v_weight_id
+          AND id_slope = v_slope_id
+    );
 
     IF v_typeface_id IS NULL THEN
         INSERT INTO typeface (
@@ -251,11 +267,9 @@ BEGIN
         SET typeface_count = typeface_count + 1
         WHERE id_font_family = v_font_family_id;
     ELSE
-        IF v_typeface_file_size IS DISTINCT FROM p_typeface_file_size THEN
-            UPDATE typeface
-            SET file_size = p_typeface_file_size
-            WHERE id_typeface = v_typeface_id;
-        END IF;
+        UPDATE typeface
+        SET file_size = p_typeface_file_size
+        WHERE id_typeface = v_typeface_id;
     END IF;
 END;
 $$;

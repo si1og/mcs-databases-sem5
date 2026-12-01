@@ -130,7 +130,77 @@ CALL add_typeface(
 SELECT * FROM practice05_result ORDER BY format_name, weight_name;
 
 ------------------------------------------------------------------------
--- 5. Размер найденного начертания обновляется
+-- 5. Заданные необязательные поля обновляются, NULL их не стирает
+------------------------------------------------------------------------
+
+CALL add_typeface(
+    'Taylor-Updated', 'Morgan-Updated', 'Quinn', 'Updated Foundry',
+    'practice05@example.test',
+    'Practice 05', 'Updated category', 'updated.svg',
+    'Practice Serif', 2025, 'Updated family',
+    'Practice Regular', 120000,
+    'Practice Format A', 2025, 'Updated format', false,
+    'p05-b', 'Practice Weight A', 'Practice Slope'
+);
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM author AS a
+        JOIN font_family AS ff USING (id_author)
+        JOIN category AS c USING (id_category)
+        JOIN typeface AS t USING (id_font_family)
+        JOIN format AS fmt USING (id_format)
+        WHERE a.email = 'practice05@example.test'
+          AND a.middle_name = 'Quinn'
+          AND c.description = 'Updated category'
+          AND c.icon = 'updated.svg'
+          AND ff.year_created = 2025
+          AND ff.description = 'Updated family'
+          AND fmt.year_released = 2025
+          AND fmt.description = 'Updated format'
+    ) THEN
+        RAISE EXCEPTION 'Optional fields were not updated';
+    END IF;
+END;
+$$;
+
+CALL add_typeface(
+    'Taylor-Updated', 'Morgan-Updated', NULL, 'Updated Foundry',
+    'practice05@example.test',
+    'Practice 05', NULL, NULL,
+    'Practice Serif', NULL, NULL,
+    'Practice Regular', 120000,
+    'Practice Format A', NULL, NULL, false,
+    'p05-b', 'Practice Weight A', 'Practice Slope'
+);
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM author AS a
+        JOIN font_family AS ff USING (id_author)
+        JOIN category AS c USING (id_category)
+        JOIN typeface AS t USING (id_font_family)
+        JOIN format AS fmt USING (id_format)
+        WHERE a.email = 'practice05@example.test'
+          AND a.middle_name = 'Quinn'
+          AND c.description = 'Updated category'
+          AND c.icon = 'updated.svg'
+          AND ff.year_created = 2025
+          AND ff.description = 'Updated family'
+          AND fmt.year_released = 2025
+          AND fmt.description = 'Updated format'
+    ) THEN
+        RAISE EXCEPTION 'NULL parameters erased optional fields';
+    END IF;
+END;
+$$;
+
+------------------------------------------------------------------------
+-- 6. Размер найденного начертания обновляется
 ------------------------------------------------------------------------
 
 -- До вызова -----------------------------------------------------------
@@ -150,7 +220,7 @@ CALL add_typeface(
 SELECT * FROM practice05_result ORDER BY format_name, weight_name;
 
 ------------------------------------------------------------------------
--- 6. Новый вариант того же начертания расширяет статистику представления
+-- 7. Новый вариант того же начертания расширяет статистику представления
 ------------------------------------------------------------------------
 
 -- До вызова -----------------------------------------------------------
@@ -170,7 +240,7 @@ CALL add_typeface(
 SELECT * FROM practice05_result ORDER BY format_name, weight_name;
 
 ------------------------------------------------------------------------
--- 7. Неположительный размер файла отклоняется
+-- 8. Неположительный размер файла отклоняется
 ------------------------------------------------------------------------
 
 DO $$
