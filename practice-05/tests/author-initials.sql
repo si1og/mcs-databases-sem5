@@ -4,7 +4,7 @@ DO $$
 BEGIN
     IF EXISTS (
         SELECT 1
-        FROM public.author
+        FROM author
         WHERE email IN (
             'practice05@example.test',
             'practice05-no-middle@example.test'
@@ -15,7 +15,7 @@ BEGIN
 END;
 $$;
 
-INSERT INTO public.author (
+INSERT INTO author (
     last_name,
     first_name,
     middle_name,

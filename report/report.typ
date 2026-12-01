@@ -9,3 +9,4 @@
 #include "pages/task.typ"
 #include "sections/implementation/implementation.typ"
 #include "pages/conclusion.typ"
+#include "pages/appendix.typ"
