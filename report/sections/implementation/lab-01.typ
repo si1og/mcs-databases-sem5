@@ -32,8 +32,13 @@
 #raw(lang:"text", "Font_family"), $C$~--- таблица
 #raw(lang:"text", "Category"), $V$~--- созданное представление. Символ
 $⋈_k$ обозначает соединение по полю $k$, $sigma$~--- выборку, $pi$~---
-проекцию, $gamma$~--- группировку с агрегированием.
+проекцию, $gamma$~--- группировку с агрегированием,
+$rho$ – переименование атрибутов,
+$op("top")_n^K$ – выбор первых $n$ записей
+после сортировки по ключам $K$.
 
+Стрелки $arrow.t$ и $arrow.b$ обозначают
+сортировку по возрастанию и убыванию соответственно.
 #code-listing(read("../../../practice-01/src/create.sql"), [Создание представления], lang: "sql") <lst:create-view>
 
 Агрегатная функция #text(fill: rgb("#2938B0"), raw("COUNT(DISTINCT ...)", lang: "sql")) подсчитывает
@@ -50,15 +55,20 @@ $⋈_k$ обозначает соединение по полю $k$, $sigma$~---
 $
   V = limits(rho)_("name" arrow.r "typeface_name")
   (
-    limits(gamma)_(vec(
-      delim: #none,
-      align: #left,
-      "T.id_font_family, T.name;",
-    ))
+    limits(gamma)_(
+      #math.vec(
+        delim: none,
+        align: left,
+        $"T.id_font_family, T.name;"$,
+        $op("count_distinct")("F.id_format")
+          arrow.r "format_count,"$,
+        $op("count_distinct")("W.id_weight")
+          arrow.r "weight_count"$
+      )
+    )
     ((T ⋈_"id_format" F) ⋈_"id_weight" W)
   ).
-$
-  ]
+$  ]
 ]
 
 === Проверка представления
