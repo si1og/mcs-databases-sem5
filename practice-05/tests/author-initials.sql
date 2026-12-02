@@ -1,20 +1,5 @@
 BEGIN;
 
-DO $$
-BEGIN
-    IF EXISTS (
-        SELECT 1
-        FROM author
-        WHERE email IN (
-            'practice05@example.test',
-            'practice05-no-middle@example.test'
-        )
-    ) THEN
-        RAISE EXCEPTION 'Practice 05 author fixture already exists';
-    END IF;
-END;
-$$;
-
 INSERT INTO author (
     last_name,
     first_name,

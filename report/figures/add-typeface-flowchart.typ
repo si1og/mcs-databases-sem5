@@ -116,6 +116,7 @@
 
   // Общая обработка ошибок.
   let rollback = below(file-size-valid, by: 3.2)
+  let search-error-note = below(rollback, by: 1.2)
 
   let parameters = block(
     stroke: (left: 0.6pt),
@@ -179,6 +180,18 @@
     junction(slope-merge),
 
     step(rollback, [Сообщить об ошибке и откатить изменения]),
+    node(
+      search-error-note,
+      width: 48mm,
+      inset: 0pt,
+      stroke: none,
+      align(
+        left,
+        text(size: 7pt)[
+          *Ошибка поиска:* по естественному ключу найдены две и более записи.
+        ],
+      ),
+    ),
 
     step(author-search, [Найти автора]),
     key-note(

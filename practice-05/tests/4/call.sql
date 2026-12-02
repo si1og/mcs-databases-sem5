@@ -1,0 +1,21 @@
+BEGIN;
+
+CALL add_typeface(
+    'Testov', 'Alex', NULL, 'P05 Suite Foundry',
+    'practice05-suite@example.test',
+    'P05 Suite Category A', NULL, NULL,
+    'P05 Suite Family A', NULL, NULL,
+    'P05 Suite Regular', 100000,
+    'P05 Suite Format A', NULL, NULL, true,
+    'p05a', 'P05 Suite Weight A', 'P05 Suite Slope A'
+);
+
+CALL add_typeface(
+    'Testov', 'Alex', NULL, 'P05 Suite Foundry',
+    'practice05-suite@example.test',
+    'P05 Suite Category B', NULL, NULL,
+    'P05 Suite Family B', NULL, NULL,
+    'P05 Suite Book', 120000,
+    'P05 Suite Format A', NULL, NULL, true,
+    'p05a', 'P05 Suite Weight A', 'P05 Suite Slope A'
+);
