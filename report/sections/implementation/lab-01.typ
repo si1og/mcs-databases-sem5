@@ -46,8 +46,19 @@ $⋈_k$ обозначает соединение по полю $k$, $sigma$~---
 Создание представления описывается формулой
 
 #align(center)[
-  $V = gamma_("id_font_family, name; count_distinct(id_format) → format_count, count_distinct(id_weight) → weight_count")
-  ((T bowtie_("id_format") F) bowtie_("id_weight") W)$
+  #text(size: 12pt)[
+$
+  V = limits(rho)_("name" arrow.r "typeface_name")
+  (
+    limits(gamma)_(vec(
+      delim: #none,
+      align: #left,
+      "T.id_font_family, T.name;",
+    ))
+    ((T ⋈_"id_format" F) ⋈_"id_weight" W)
+  ).
+$
+  ]
 ]
 
 === Проверка представления
@@ -62,10 +73,19 @@ $⋈_k$ обозначает соединение по полю $k$, $sigma$~---
 Реляционная формула имеет вид
 
 #align(center)[
-  $R_1 = pi_("id_font_family, typeface_name, format_count, weight_count")(V)$
+$
+  R_1 = op("top")_10^(vec(
+    delim: #none,
+    align: #left,
+    "id_font_family" arrow.t,
+    "typeface_name" arrow.t
+  ))(V).
+$
 ]
 
-План и результат выполнения показаны на рисунках~#ref(<fig:query-01-plan>, supplement: none)
+Планы выполнения запросов получены командой #raw(lang: "sql", "EXPLAIN")
+и визуализированы с помощью сервиса Dalibo Explain [7, 8]. План и результат
+первого запроса показаны на рисунках~#ref(<fig:query-01-plan>, supplement: none)
 и~#ref(<fig:query-01-result>, supplement: none).
 
 #image-figure(image("../../img/pr-01-query-01-plan.png", width: 85%), [План выполнения запроса 1]) <fig:query-01-plan>
@@ -96,8 +116,13 @@ PostgreSQL читает таблицы #raw(lang:"text", "Typeface"),
 Запрос описывается формулой
 
 #align(center)[
-  $R_2 = gamma_("count(id_font_family) → typeface_count")
-  (sigma_("format_count > A")(V))$
+  $
+  R_2 = limits(gamma)_(
+    op("count")("id_font_family") arrow.r "count"
+  )(
+    sigma_("format_count" > A)(V)
+  ), quad A = 2.
+$
 ]
 
 План и результат выполнения показаны на рисунках~#ref(<fig:query-02-plan>, supplement: none)
@@ -131,9 +156,25 @@ PostgreSQL читает таблицы #raw(lang:"text", "Typeface"),
 формулой
 
 #align(center)[
-  $R_3 = "top"_5^("format_count ↓, name ↑")
-  (gamma_("id_category, name; sum(format_count) → format_count")
-  ((V bowtie_("id_font_family") "FF") bowtie_("id_category") C))$
+  #text(size: 12pt)[
+    $
+  R_3 = op("top")_5^(vec(
+    delim: #none,
+    align: #left,
+    "format_count" arrow.b,
+    "name" arrow.t
+  ))(
+    limits(gamma)_(vec(
+      delim: #none,
+      align: #left,
+      "C.id_category, C.name;",
+      op("sum")("V.format_count") arrow.r "format_count"
+    ))(
+      (V ⋈_"id_font_family" "FF") ⋈_"id_category" C
+    )
+  ).
+$
+  ]
 ]
 
 Представление уже содержит число форматов каждого начертания, поэтому
