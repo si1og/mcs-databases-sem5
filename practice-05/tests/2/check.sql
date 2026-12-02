@@ -16,4 +16,13 @@ SELECT name, typeface_count
 FROM font_family
 WHERE name = 'P05 Suite Family A';
 
-ROLLBACK;
+-- Статистика представления
+SELECT
+    ff.name AS font_family_name,
+    v.typeface_name,
+    v.format_count,
+    v.weight_count
+FROM typeface_format_weight_stats_view AS v
+JOIN font_family AS ff USING (id_font_family)
+WHERE ff.name = 'P05 Suite Family A'
+  AND v.typeface_name = 'P05 Suite Regular';
