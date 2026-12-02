@@ -1,12 +1,10 @@
-#let procedure-listing(source, caption, lang: none) = figure(
+#let appendix-listing(source, caption, lang: none, breakable: true) = figure(
   block(
     width: 100%,
-    breakable: true,
-    inset: (x: 10pt, y: 8pt),
-    radius: 9pt,
-    fill: luma(170).transparentize(82%),
+    breakable: breakable,
+    inset: 0pt,
     align(left, {
-      set text(size: 15pt)
+      set text(size: 9pt)
       raw(source.trim(at: end), lang: lang, block: true)
     }),
   ),
@@ -19,11 +17,136 @@
 
 #pagebreak()
 #heading(level: 1, numbering: none, outlined: true)[
-  Приложение. Исходный текст процедуры
+  Приложение А. Исходный текст функции
 ]
 
-#procedure-listing(
+#appendix-listing(
+  read("../../practice-05/src/author-initials.sql"),
+  [Формирование фамилии с инициалами],
+  lang: "sql",
+) <lst:pr-05-author-initials>
+
+#pagebreak()
+#heading(level: 1, numbering: none, outlined: true)[
+  Приложение Б. Исходный текст процедуры
+]
+
+#appendix-listing(
   read("../../practice-05/src/add-typeface.sql"),
   [Процедура добавления начертания],
   lang: "sql",
 ) <lst:pr-05-add-typeface>
+
+#pagebreak()
+#heading(level: 1, numbering: none, outlined: true)[
+  Приложение В. Сценарии проверки процедуры
+]
+
+#show figure.where(kind: "listing"): it => block(breakable: false, it)
+
+#let test-listing(source, caption) = appendix-listing(
+  source,
+  caption,
+  lang: "sql",
+  breakable: false,
+)
+
+#test-listing(
+  read("../../practice-05/tests/1/call1.sql"),
+  [Сценарий 1: вызов процедуры],
+) <lst:pr-05-test-01-call1>
+
+#test-listing(
+  read("../../practice-05/tests/1/check.sql"),
+  [Сценарий 1: запросы проверки],
+) <lst:pr-05-test-01-check>
+
+#test-listing(
+  read("../../practice-05/tests/2/call1.sql"),
+  [Сценарий 2: формирование исходного состояния],
+) <lst:pr-05-test-02-call1>
+
+#test-listing(
+  read("../../practice-05/tests/2/call2.sql"),
+  [Сценарий 2: проверяемый вызов процедуры],
+) <lst:pr-05-test-02-call2>
+
+#test-listing(
+  read("../../practice-05/tests/2/check.sql"),
+  [Сценарий 2: запросы проверки],
+) <lst:pr-05-test-02-check>
+
+#test-listing(
+  read("../../practice-05/tests/3/call1.sql"),
+  [Сценарий 3: формирование исходного состояния],
+) <lst:pr-05-test-03-call1>
+
+#test-listing(
+  read("../../practice-05/tests/3/call2.sql"),
+  [Сценарий 3: проверяемый вызов процедуры],
+) <lst:pr-05-test-03-call2>
+
+#test-listing(
+  read("../../practice-05/tests/3/check.sql"),
+  [Сценарий 3: запросы проверки],
+) <lst:pr-05-test-03-check>
+
+#test-listing(
+  read("../../practice-05/tests/4/call1.sql"),
+  [Сценарий 4: формирование исходного состояния],
+) <lst:pr-05-test-04-call1>
+
+#test-listing(
+  read("../../practice-05/tests/4/call2.sql"),
+  [Сценарий 4: проверяемый вызов процедуры],
+) <lst:pr-05-test-04-call2>
+
+#test-listing(
+  read("../../practice-05/tests/4/check.sql"),
+  [Сценарий 4: запросы проверки],
+) <lst:pr-05-test-04-check>
+
+#test-listing(
+  read("../../practice-05/tests/5/call1.sql"),
+  [Сценарий 5: формирование исходного состояния],
+) <lst:pr-05-test-05-call1>
+
+#test-listing(
+  read("../../practice-05/tests/5/call2.sql"),
+  [Сценарий 5: проверяемый вызов процедуры],
+) <lst:pr-05-test-05-call2>
+
+#test-listing(
+  read("../../practice-05/tests/5/check.sql"),
+  [Сценарий 5: запросы проверки],
+) <lst:pr-05-test-05-check>
+
+#test-listing(
+  read("../../practice-05/tests/6/call1.sql"),
+  [Сценарий 6: формирование исходного состояния],
+) <lst:pr-05-test-06-call1>
+
+#test-listing(
+  read("../../practice-05/tests/6/call2.sql"),
+  [Сценарий 6: проверяемый вызов процедуры],
+) <lst:pr-05-test-06-call2>
+
+#test-listing(
+  read("../../practice-05/tests/6/check.sql"),
+  [Сценарий 6: запросы проверки],
+) <lst:pr-05-test-06-check>
+
+#test-listing(
+  read("../../practice-05/tests/7/call1.sql"),
+  [Сценарий 7: формирование исходного состояния],
+) <lst:pr-05-test-07-call1>
+
+#test-listing(
+  read("../../practice-05/tests/7/call2.sql"),
+  [Сценарий 7: проверяемый вызов процедуры],
+) <lst:pr-05-test-07-call2>
+
+#test-listing(
+  read("../../practice-05/tests/7/check.sql"),
+  [Сценарий 7: запросы проверки],
+) <lst:pr-05-test-07-check>

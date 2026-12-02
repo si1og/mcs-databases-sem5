@@ -8,5 +8,6 @@
 #include "pages/introduction.typ"
 #include "pages/task.typ"
 #include "sections/implementation/implementation.typ"
+#set page(numbering: "1")
 #include "pages/conclusion.typ"
 #include "pages/appendix.typ"

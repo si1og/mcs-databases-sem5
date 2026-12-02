@@ -53,7 +53,7 @@
 гарнитуры или нового начертания. Неположительный размер файла считается
 ошибкой.
 
-Полный исходный текст процедуры вынесен в приложение и приведён в
+Полный исходный текст процедуры вынесен в приложение Б и приведён в
 листинге~#ref(<lst:pr-05-add-typeface>, supplement: none).
 
 #a3-page(landscape: true)[
@@ -72,11 +72,8 @@
 Если отчество отсутствует или состоит из пробелов, возвращается фамилия
 с одним инициалом.
 
-#code-listing(
-  read("../../../practice-05/src/author-initials.sql"),
-  [Формирование фамилии с инициалами],
-  lang: "sql",
-) <lst:pr-05-author-initials>
+Полный исходный текст функции вынесен в приложение А и приведён в
+листинге~#ref(<lst:pr-05-author-initials>, supplement: none).
 
 Для последующей проверки подготовлен запрос к таблице авторов. Он выводит
 исходные поля и результат функции в отдельной колонке.
@@ -150,3 +147,113 @@
   caption: [Сценарии проверки процедуры добавления начертания],
   kind: table,
 ) <table:pr-05-add-typeface-tests>
+
+Исходные состояния и результаты применения процедуры приведены в
+таблице~#ref(<table:pr-05-test-results>, supplement: none). Исходные тексты
+сценариев вынесены в приложение В; в ячейках таблицы указаны соответствующие
+листинги вызовов и проверок.
+
+#a3-page(landscape: true)[
+  #set text(size: 12pt)
+  #align(center + horizon)[
+    #figure(
+      table(
+        columns: (12mm, 1fr, 1fr),
+        stroke: 0.5pt,
+        inset: 4pt,
+        align: (center + horizon, center + horizon, center + horizon),
+        table.header(
+          [*№*],
+          [*Исходное состояние*],
+          [*Результат применения процедуры*],
+        ),
+        [1],
+        [#ref(<lst:pr-05-test-01-check>) \ #image("../../img/pr-05-test-01-before.png", width: 100%, height: 184mm, fit: "contain")],
+        [#ref(<lst:pr-05-test-01-call1>), #ref(<lst:pr-05-test-01-check>) \ #image("../../img/pr-05-test-01-after.png", width: 100%, height: 184mm, fit: "contain")],
+      ),
+      caption: [Исходные состояния и результаты применения процедуры],
+      kind: table,
+    ) <table:pr-05-test-results>
+  ]
+]
+
+#a3-page(landscape: true)[
+  #set text(size: 12pt)
+  #align(center + horizon)[
+    #block[
+      #align(right)[_Продолжение таблицы~#ref(<table:pr-05-test-results>, supplement: none)_]
+      #v(3mm)
+      #table(
+        columns: (12mm, 1fr, 1fr),
+        stroke: 0.5pt,
+        inset: 4pt,
+        align: (center + horizon, center + horizon, center + horizon),
+        table.header(
+          [*№*],
+          [*Исходное состояние*],
+          [*Результат применения процедуры*],
+        ),
+        [2],
+        [#ref(<lst:pr-05-test-02-call1>), #ref(<lst:pr-05-test-02-check>) \ #image("../../img/pr-05-test-02-before.png", width: 100%, height: 76mm, fit: "contain")],
+        [#ref(<lst:pr-05-test-02-call2>), #ref(<lst:pr-05-test-02-check>) \ #image("../../img/pr-05-test-02-after.png", width: 100%, height: 76mm, fit: "contain")],
+        [3],
+        [#ref(<lst:pr-05-test-03-call1>), #ref(<lst:pr-05-test-03-check>) \ #image("../../img/pr-05-test-03-before.png", width: 100%, height: 76mm, fit: "contain")],
+        [#ref(<lst:pr-05-test-03-call2>), #ref(<lst:pr-05-test-03-check>) \ #image("../../img/pr-05-test-03-after.png", width: 100%, height: 76mm, fit: "contain")],
+      )
+    ]
+  ]
+]
+
+#a3-page(landscape: true)[
+  #set text(size: 12pt)
+  #align(center + horizon)[
+    #block[
+      #align(right)[_Продолжение таблицы~#ref(<table:pr-05-test-results>, supplement: none)_]
+      #v(3mm)
+      #table(
+        columns: (12mm, 1fr, 1fr),
+        stroke: 0.5pt,
+        inset: 4pt,
+        align: (center + horizon, center + horizon, center + horizon),
+        table.header(
+          [*№*],
+          [*Исходное состояние*],
+          [*Результат применения процедуры*],
+        ),
+        [4],
+        [#ref(<lst:pr-05-test-04-call1>), #ref(<lst:pr-05-test-04-check>) \ #image("../../img/pr-05-test-04-before.png", width: 100%, height: 94mm, fit: "contain")],
+        [#ref(<lst:pr-05-test-04-call2>), #ref(<lst:pr-05-test-04-check>) \ #image("../../img/pr-05-test-04-after.png", width: 100%, height: 94mm, fit: "contain")],
+        [5],
+        [#ref(<lst:pr-05-test-05-call1>), #ref(<lst:pr-05-test-05-check>) \ #image("../../img/pr-05-test-05-before.png", width: 100%, height: 94mm, fit: "contain")],
+        [#ref(<lst:pr-05-test-05-call2>), #ref(<lst:pr-05-test-05-check>) \ #image("../../img/pr-05-test-05-after.png", width: 100%, height: 94mm, fit: "contain")],
+      )
+    ]
+  ]
+]
+
+#a3-page(landscape: true)[
+  #set text(size: 12pt)
+  #align(center + horizon)[
+    #block[
+      #align(right)[_Продолжение таблицы~#ref(<table:pr-05-test-results>, supplement: none)_]
+      #v(3mm)
+      #table(
+        columns: (12mm, 1fr, 1fr),
+        stroke: 0.5pt,
+        inset: 4pt,
+        align: (center + horizon, center + horizon, center + horizon),
+        table.header(
+          [*№*],
+          [*Исходное состояние*],
+          [*Результат применения процедуры*],
+        ),
+        [6],
+        [#ref(<lst:pr-05-test-06-call1>), #ref(<lst:pr-05-test-06-check>) \ #image("../../img/pr-05-test-06-before.png", width: 100%, height: 98mm, fit: "contain")],
+        [#ref(<lst:pr-05-test-06-call2>), #ref(<lst:pr-05-test-06-check>) \ #image("../../img/pr-05-test-06-after.png", width: 100%, height: 98mm, fit: "contain")],
+        [7],
+        [#ref(<lst:pr-05-test-07-call1>), #ref(<lst:pr-05-test-07-check>) \ #image("../../img/pr-05-test-07-before.png", width: 100%, height: 98mm, fit: "contain")],
+        [#ref(<lst:pr-05-test-07-call2>), #ref(<lst:pr-05-test-07-check>) \ #image("../../img/pr-05-test-07-after.png", width: 100%, height: 98mm, fit: "contain")],
+      )
+    ]
+  ]
+]
