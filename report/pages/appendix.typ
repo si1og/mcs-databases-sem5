@@ -39,7 +39,7 @@
 
 #pagebreak()
 #heading(level: 1, numbering: none, outlined: true)[
-  Приложение В. Сценарии проверки процедуры
+  Приложение В. Тестовые запросы для процедуры
 ]
 
 #show figure.where(kind: "listing"): it => block(breakable: false, it)
@@ -53,100 +53,115 @@
 
 #test-listing(
   read("../../practice-05/tests/1/call1.sql"),
-  [Сценарий 1: вызов процедуры],
+  [Набор 1: вызов процедуры],
 ) <lst:pr-05-test-01-call1>
 
 #test-listing(
   read("../../practice-05/tests/1/check.sql"),
-  [Сценарий 1: запросы проверки],
+  [Набор 1: запросы проверки],
 ) <lst:pr-05-test-01-check>
 
 #test-listing(
   read("../../practice-05/tests/2/call1.sql"),
-  [Сценарий 2: формирование исходного состояния],
+  [Набор 2: формирование исходного состояния],
 ) <lst:pr-05-test-02-call1>
 
 #test-listing(
   read("../../practice-05/tests/2/call2.sql"),
-  [Сценарий 2: проверяемый вызов процедуры],
+  [Набор 2: проверяемый вызов процедуры],
 ) <lst:pr-05-test-02-call2>
 
 #test-listing(
   read("../../practice-05/tests/2/check.sql"),
-  [Сценарий 2: запросы проверки],
+  [Набор 2: запросы проверки],
 ) <lst:pr-05-test-02-check>
 
 #test-listing(
   read("../../practice-05/tests/3/call1.sql"),
-  [Сценарий 3: формирование исходного состояния],
+  [Набор 3: формирование исходного состояния],
 ) <lst:pr-05-test-03-call1>
 
 #test-listing(
   read("../../practice-05/tests/3/call2.sql"),
-  [Сценарий 3: проверяемый вызов процедуры],
+  [Набор 3: проверяемый вызов процедуры],
 ) <lst:pr-05-test-03-call2>
 
 #test-listing(
   read("../../practice-05/tests/3/check.sql"),
-  [Сценарий 3: запросы проверки],
+  [Набор 3: запросы проверки],
 ) <lst:pr-05-test-03-check>
 
 #test-listing(
   read("../../practice-05/tests/4/call1.sql"),
-  [Сценарий 4: формирование исходного состояния],
+  [Набор 4: формирование исходного состояния],
 ) <lst:pr-05-test-04-call1>
 
 #test-listing(
   read("../../practice-05/tests/4/call2.sql"),
-  [Сценарий 4: проверяемый вызов процедуры],
+  [Набор 4: проверяемый вызов процедуры],
 ) <lst:pr-05-test-04-call2>
 
 #test-listing(
   read("../../practice-05/tests/4/check.sql"),
-  [Сценарий 4: запросы проверки],
+  [Набор 4: запросы проверки],
 ) <lst:pr-05-test-04-check>
 
 #test-listing(
   read("../../practice-05/tests/5/call1.sql"),
-  [Сценарий 5: формирование исходного состояния],
+  [Набор 5: формирование исходного состояния],
 ) <lst:pr-05-test-05-call1>
 
 #test-listing(
   read("../../practice-05/tests/5/call2.sql"),
-  [Сценарий 5: проверяемый вызов процедуры],
+  [Набор 5: проверяемый вызов процедуры],
 ) <lst:pr-05-test-05-call2>
 
 #test-listing(
   read("../../practice-05/tests/5/check.sql"),
-  [Сценарий 5: запросы проверки],
+  [Набор 5: запросы проверки],
 ) <lst:pr-05-test-05-check>
 
 #test-listing(
   read("../../practice-05/tests/6/call1.sql"),
-  [Сценарий 6: формирование исходного состояния],
+  [Набор 6: формирование исходного состояния],
 ) <lst:pr-05-test-06-call1>
 
 #test-listing(
   read("../../practice-05/tests/6/call2.sql"),
-  [Сценарий 6: проверяемый вызов процедуры],
+  [Набор 6: проверяемый вызов процедуры],
 ) <lst:pr-05-test-06-call2>
 
 #test-listing(
   read("../../practice-05/tests/6/check.sql"),
-  [Сценарий 6: запросы проверки],
+  [Набор 6: запросы проверки],
 ) <lst:pr-05-test-06-check>
 
 #test-listing(
   read("../../practice-05/tests/7/call1.sql"),
-  [Сценарий 7: формирование исходного состояния],
+  [Набор 7: формирование исходного состояния],
 ) <lst:pr-05-test-07-call1>
 
 #test-listing(
   read("../../practice-05/tests/7/call2.sql"),
-  [Сценарий 7: проверяемый вызов процедуры],
+  [Набор 7: проверяемый вызов процедуры],
 ) <lst:pr-05-test-07-call2>
 
 #test-listing(
   read("../../practice-05/tests/7/check.sql"),
-  [Сценарий 7: запросы проверки],
+  [Набор 7: запросы проверки],
 ) <lst:pr-05-test-07-check>
+
+#test-listing(
+  read("../../practice-05/tests/8/call1.sql"),
+  [Набор 8: формирование исходного состояния],
+) <lst:pr-05-test-08-call1>
+
+#test-listing(
+  read("../../practice-05/tests/8/call2.sql"),
+  [Набор 8: проверка неоднозначного поиска автора],
+) <lst:pr-05-test-08-call2>
+
+#test-listing(
+  read("../../practice-05/tests/8/check.sql"),
+  [Набор 8: запрос проверки],
+) <lst:pr-05-test-08-check>
